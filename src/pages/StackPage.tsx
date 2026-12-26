@@ -21,9 +21,9 @@ import { TiltCard } from '../components/TiltCard';
 import { triggerTelemetryBoost } from '../utils/telemetryBus';
 
 export const StackPage: React.FC = () => {
-  // Card A: Make.com simulation state
+  // Card A: Instant Inbound Dispatch simulation state (<500ms HTTP POST)
   const [isMakePulsing, setIsMakePulsing] = useState(false);
-  const [makeLatency, setMakeLatency] = useState(120);
+  const [makeLatency, setMakeLatency] = useState(310);
 
   // Card B: Clay waterfall simulation state
   const [waterfallActive, setWaterfallActive] = useState(false);
@@ -58,10 +58,10 @@ export const StackPage: React.FC = () => {
     }, 4200);
   };
 
-  // Trigger Make pulse simulation
+  // Trigger Make pulse simulation (<500ms HTTP POST webhook dispatch)
   const triggerMakePulse = () => {
     setIsMakePulsing(true);
-    setMakeLatency(Math.floor(Math.random() * 30) + 115);
+    setMakeLatency(Math.floor(Math.random() * 140) + 260);
     triggerTelemetryBoost(3.2, 2000);
     setTimeout(() => setIsMakePulsing(false), 2000);
   };
@@ -77,7 +77,7 @@ export const StackPage: React.FC = () => {
     setAlertReceived(false);
     setShowToast(true);
 
-    // 1. Toast appears immediately: "PAYLOAD_RECEIVED: ACME CORP (ARR $85k)"
+    // 1. Toast appears immediately: "PAYLOAD_RECEIVED: [EQ-TEST] APEX GLOBAL SYSTEMS ($20M ARR)"
     // 2. At 350ms, animate the block-kit card sliding in
     setTimeout(() => {
       setAlertReceived(true);
@@ -91,7 +91,7 @@ export const StackPage: React.FC = () => {
       setIsDealClaimed(true);
       const now = new Date();
       setClaimedTimestamp(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-      setRoutingLatencyText('Routing Latency: 28s (<60s SLA Met)');
+      setRoutingLatencyText('Routing Latency: 28s (<60s Target SLA)');
       setIsAlertSimulating(false);
     }, 1200);
 
@@ -106,7 +106,7 @@ export const StackPage: React.FC = () => {
     setIsDealClaimed(true);
     const now = new Date();
     setClaimedTimestamp(now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-    setRoutingLatencyText('Routing Latency: 28s (<60s SLA Met)');
+    setRoutingLatencyText('Routing Latency: 28s (<60s Target SLA)');
   };
 
   return (
@@ -151,7 +151,7 @@ export const StackPage: React.FC = () => {
                       Make.com Webhook Middleware
                     </h2>
                     <span className="text-xs text-[var(--text-secondary)] font-medium font-sans block mt-1">
-                      Low-Latency Event Router &bull; Serverless Ingestion
+                      &lt;500ms HTTP POST Dispatch &bull; Stateless Round-Robin
                     </span>
                   </div>
                 </div>
@@ -174,14 +174,14 @@ export const StackPage: React.FC = () => {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider bg-rose-100 text-rose-800 shrink-0">Status Quo</span>
-                    <span className="text-rose-700 truncate">15-Min Native Form Polling &bull; 391% Intent Drop-Off</span>
+                    <span className="text-rose-700 truncate">15-Min Native Form Polling &bull; 4x (75%) Drop at 10m</span>
                   </div>
                   <AlertTriangle className="h-3.5 w-3.5 text-rose-500 shrink-0" />
                 </div>
                 <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#f0eae1]">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider bg-[#047857]/[0.12] text-[#047857] shrink-0">eqinhouse</span>
-                    <span className="text-[#047857] font-semibold truncate">118ms Event-Driven HTTP POST &bull; 0% Lead Decay</span>
+                    <span className="text-[#047857] font-semibold truncate">&lt;500ms HTTP POST + Google/Outlook Free-Busy APIs</span>
                   </div>
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#059669] shrink-0" />
                 </div>
@@ -245,7 +245,7 @@ export const StackPage: React.FC = () => {
                       <CheckCircle2 className="h-3.5 w-3.5" />
                     </div>
                     <div className="text-xs font-semibold text-[var(--text-primary)]">CRM + Slack</div>
-                    <div className="text-[11px] text-emerald-800 font-medium mt-0.5">&lt; 45s SLA</div>
+                    <div className="text-[11px] text-emerald-800 font-medium mt-0.5">&lt;60s Target</div>
                   </div>
                 </div>
               </div>
@@ -254,15 +254,15 @@ export const StackPage: React.FC = () => {
             {/* Bottom Metadata & ROI Footer */}
             <div className="mt-6 pt-4 border-t border-[var(--border-subtle)] space-y-3">
               <div className="flex items-center justify-between text-xs text-[var(--text-secondary)] font-sans">
-                <span>Failover Policy: Dead-letter SQS queue</span>
-                <span className="text-[var(--text-primary)] font-semibold">100% Delivery Reliability</span>
+                <span>Failover Policy: 5-min dead-letter escalation</span>
+                <span className="text-[var(--text-primary)] font-semibold">Stateless Round-Robin</span>
               </div>
               <div className="p-2.5 rounded-lg bg-[#0F172A] border border-white/10 flex items-center justify-between font-mono text-xs shadow-xs">
                 <span className="text-slate-300 flex items-center gap-1.5">
                   <TrendingUp className="h-3.5 w-3.5 text-[#818CF8]" />
-                  <span>Annualized Pipeline Protected:</span>
+                  <span>ARR Recovery Baseline:</span>
                 </span>
-                <span className="text-[#818CF8] font-bold tracking-tight">~$420,000</span>
+                <span className="text-[#818CF8] font-bold tracking-tight">+$360,000 / yr</span>
               </div>
             </div>
           </TiltCard>
@@ -297,7 +297,7 @@ export const StackPage: React.FC = () => {
               </div>
 
               <p className="text-xs text-[var(--text-secondary)] leading-relaxed mb-4 min-h-[36px] font-sans">
-                Never depend on a single enrichment provider. If Apollo lacks verified direct numbers, the cascade falls over to Prospeo, Datagma, and Clearbit with LLM normalization.
+                Pre-CRM root-domain deduplication runs before a cost-first enrichment cascade across Apollo, Prospeo, and Clearbit&mdash;cutting credit burn ~55% ($19,800/yr baseline).
               </p>
 
               {/* Pain Contrast Tag */}
@@ -305,7 +305,7 @@ export const StackPage: React.FC = () => {
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider bg-rose-100 text-rose-800 shrink-0">Status Quo</span>
-                    <span className="text-rose-700 truncate">Single-Vendor Lookup: 46% Match Rate &bull; Wasted Rep Hours</span>
+                    <span className="text-rose-700 truncate">Single-Vendor Lookup: ~55–65% Match &bull; Wasted Credits</span>
                   </div>
                   <AlertTriangle className="h-3.5 w-3.5 text-rose-500 shrink-0" />
                 </div>
@@ -338,7 +338,7 @@ export const StackPage: React.FC = () => {
                   waterfallStep >= 2 ? 'border-[#047857]/40 bg-[#047857]/[0.08] shadow-xs' : 'border-[#e6ded5] bg-[#FAF8F5] text-[var(--text-secondary)]'
                 }`}>
                   <div className="flex items-center space-x-2.5">
-                    <span className="text-xs font-medium text-[var(--text-primary)]">2. Prospeo / Datagma</span>
+                    <span className="text-xs font-medium text-[var(--text-primary)]">2. Prospeo API</span>
                   </div>
                   <span className="text-xs font-medium text-[#047857] flex items-center gap-1 font-mono">
                     {waterfallStep >= 2 ? (
@@ -352,11 +352,11 @@ export const StackPage: React.FC = () => {
                   waterfallStep >= 3 ? 'border-[#047857]/40 bg-[#047857]/[0.08] shadow-xs' : 'border-[#e6ded5] bg-[#FAF8F5] text-[var(--text-secondary)]'
                 }`}>
                   <div className="flex items-center space-x-2.5">
-                    <span className="text-xs font-medium text-[var(--text-primary)]">3. Clearbit Firmographics</span>
+                    <span className="text-xs font-medium text-[var(--text-primary)]">3. Clearbit Enrichment</span>
                   </div>
                   <span className="text-xs font-medium text-[#047857] flex items-center gap-1 font-mono">
                     {waterfallStep >= 3 ? (
-                      <span className="flex items-center gap-1"><Check className="h-3.5 w-3.5 text-[#059669]" /> 350 Employees &bull; Series B</span>
+                      <span className="flex items-center gap-1"><Check className="h-3.5 w-3.5 text-[#059669]" /> 120 Employees &bull; $20M ARR</span>
                     ) : 'Standing By'}
                   </span>
                 </div>
@@ -416,7 +416,7 @@ export const StackPage: React.FC = () => {
                       CRM Schema Governance
                     </h2>
                     <span className="text-xs text-[var(--text-secondary)] font-medium font-sans block mt-1">
-                      Locked Picklists &bull; Standardized Titles
+                      System-Only Write Locks &bull; Strict ISO Picklists
                     </span>
                   </div>
                 </div>
@@ -449,7 +449,7 @@ export const StackPage: React.FC = () => {
                 <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#f0eae1]">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider bg-[#047857]/[0.12] text-[#047857] shrink-0">eqinhouse</span>
-                    <span className="text-[#047857] font-semibold truncate">Strict Ingestion Gates &rarr; Zero Unassigned Leads</span>
+                    <span className="text-[#047857] font-semibold truncate">Monotonic Lifecycle States &amp; Audit Logs</span>
                   </div>
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#059669] shrink-0" />
                 </div>
@@ -555,7 +555,7 @@ export const StackPage: React.FC = () => {
                       Real-Time Deal Desk Alerting
                     </h2>
                     <span className="text-xs text-[var(--text-secondary)] font-medium font-sans block mt-1">
-                      Slack Block-Kit &bull; 1-Click Rep Assignment
+                      Slack Block Kit &bull; 5-Min Dead-Letter Escalation
                     </span>
                   </div>
                 </div>
@@ -601,7 +601,7 @@ export const StackPage: React.FC = () => {
                 <div className="flex items-center justify-between gap-2 pt-1 border-t border-[#f0eae1]">
                   <div className="flex items-center gap-1.5 min-w-0">
                     <span className="px-1.5 py-0.5 rounded text-[10px] uppercase font-bold tracking-wider bg-[#047857]/[0.12] text-[#047857] shrink-0">eqinhouse</span>
-                    <span className="text-[#047857] font-semibold truncate">Instant Block-Kit Inbound &bull; 28s Routing SLA</span>
+                    <span className="text-[#047857] font-semibold truncate">Instant Block Kit Dossier &bull; &lt;60s Target SLA</span>
                   </div>
                   <CheckCircle2 className="h-3.5 w-3.5 text-[#059669] shrink-0" />
                 </div>
@@ -668,7 +668,7 @@ export const StackPage: React.FC = () => {
                             <span className="text-[var(--text-secondary)]/80 font-medium">HEADCOUNT:</span> <span className="font-mono text-[var(--text-primary)] font-medium">---</span>
                           </div>
                           <div className="col-span-2">
-                            <span className="text-[var(--text-secondary)]/80 font-medium">ROUTING SLA:</span> <span className="text-[#047857] font-medium font-mono">Sub-60s Guarantee</span>
+                            <span className="text-[var(--text-secondary)]/80 font-medium">ROUTING SLA:</span> <span className="text-[#047857] font-medium font-mono">Sub-60s Target SLA</span>
                           </div>
                         </div>
 
@@ -711,7 +711,7 @@ export const StackPage: React.FC = () => {
                           >
                             <span className="flex items-center gap-1.5">
                               <Zap className="h-3.5 w-3.5 text-[#6366F1] fill-current" />
-                              <span>PAYLOAD_RECEIVED: ACME CORP (ARR $85k)</span>
+                              <span>PAYLOAD_RECEIVED: [EQ-TEST] APEX GLOBAL SYSTEMS ($20M ARR)</span>
                             </span>
                             <span className="text-[10px] uppercase font-bold text-[#047857]">Routing</span>
                           </motion.div>
@@ -753,20 +753,20 @@ export const StackPage: React.FC = () => {
 
                       <div className="border-l-2 border-[#6366F1] pl-3 py-1 space-y-2 bg-[#FAF8F5] rounded-r-lg p-3 border border-[var(--border-subtle)]">
                         <div className="text-[var(--text-primary)] font-bold text-sm">
-                          High-Intent Tier-1 Inbound Lead Received
+                          High-Intent Demo Request Received
                         </div>
                         <div className="grid grid-cols-2 gap-2 text-[var(--text-secondary)] text-xs">
                           <div>
-                            <span className="text-[var(--text-secondary)] font-medium">ACCOUNT:</span> Acme Corp
+                            <span className="text-[var(--text-secondary)] font-medium">ACCOUNT:</span> Apex Global Systems
                           </div>
                           <div>
-                            <span className="text-[var(--text-secondary)] font-medium">ESTIMATED ACV:</span> <span className="text-[var(--text-primary)] font-bold">$85,000</span>
+                            <span className="text-[var(--text-secondary)] font-medium">ESTIMATED ACV:</span> <span className="text-[var(--text-primary)] font-bold">$35,000</span>
                           </div>
                           <div>
-                            <span className="text-[var(--text-secondary)] font-medium">EMPLOYEES:</span> 350 (Series B)
+                            <span className="text-[var(--text-secondary)] font-medium">EMPLOYEES:</span> 120 ($20M ARR)
                           </div>
                           <div>
-                            <span className="text-[var(--text-secondary)] font-medium">INGESTION SLA:</span> <span className="text-[#047857] font-semibold font-mono">28s</span>
+                            <span className="text-[var(--text-secondary)] font-medium">TARGET SLA:</span> <span className="text-[#047857] font-semibold font-mono">28s</span>
                           </div>
                         </div>
 
@@ -790,13 +790,13 @@ export const StackPage: React.FC = () => {
                                     : 'bg-[#6366F1] hover:bg-[#4f46e5] text-white'
                                 }`}
                               >
-                                Claim Account (&lt;60s SLA)
+                                Claim Account (&lt;60s Target)
                               </button>
                               <button
-                                onClick={() => alert("ChiliPiper calendar link dispatched to buyer!")}
+                                onClick={() => alert("Google/Outlook Free-Busy calendar link dispatched to buyer!")}
                                 className="px-3 py-1.5 rounded-lg bg-white hover:bg-[#faf7f3] text-[var(--text-primary)] text-xs border border-[var(--border-subtle)] font-medium"
                               >
-                                View ChiliPiper Link
+                                View Calendar Link
                               </button>
                             </>
                           )}
@@ -832,14 +832,14 @@ export const StackPage: React.FC = () => {
             <div className="text-left">
               <h4 className="font-serif text-2xl text-[var(--text-primary)] font-normal">Need this revenue architecture deployed?</h4>
               <p className="text-sm text-[var(--text-secondary)] mt-1 font-sans">
-                Our 30-day Core Engine sprint configures and tests this entire pipeline in your CRM.
+                Our 30-day Stage 2 deployment installs all 4 Locked Production Engines in your CRM.
               </p>
             </div>
             <a
               href="/intake?tier=core-engine"
               className="px-6 py-3 rounded-lg text-sm font-medium text-white bg-[#6366F1] hover:bg-[#4f46e5] shadow-xs transition-all whitespace-nowrap font-sans"
             >
-              Deploy Core Engine ($12,500)
+              Deploy Stage 2 Engines ($12,500)
             </a>
           </div>
         </div>

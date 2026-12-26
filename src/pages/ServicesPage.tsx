@@ -20,106 +20,106 @@ export const ServicesPage: React.FC = () => {
     {
       metric: 'Inbound Ingestion Latency',
       manual: '42.4 Minutes (Polling + SDR queue)',
-      deterministic: '< 60 Seconds (Serverless webhook)',
-      detail: 'Measured from website form submission to first sales rep notification.',
+      deterministic: '< 60 Seconds Target SLA (<500ms HTTP POST webhook)',
+      detail: 'Decoupled from CRM polling with stateless round-robin + Google/Outlook Free-Busy APIs.',
     },
     {
       metric: 'Enrichment Data Coverage',
       manual: '~55–65% (Single-vendor lookup & manual SDR research)',
       deterministic: '95%+ (Multi-vendor Clay waterfall & root-domain deduplication)',
-      detail: 'Multi-vendor fallback (Apollo -> Prospeo -> Datagma) guarantees verified direct dial & email.',
+      detail: 'Pre-CRM root-domain deduplication + cost-first waterfall (Apollo -> Prospeo -> Clearbit).',
     },
     {
       metric: 'CRM Schema Governance',
       manual: 'Unstructured text fields, duplicate accounts, messy data',
-      deterministic: 'Locked picklists, automated domain deduplication',
-      detail: 'Standardized lifecycle stage transitions enforced by custom validation rules.',
+      deterministic: 'System-only write locks, strict ISO picklists, audit logs',
+      detail: 'Monotonic lifecycle states enforced by validation rules and full change audit logs.',
     },
     {
       metric: 'Sales Rep Alerting Channel',
       manual: 'Generic email notification or CRM task backlog',
-      deterministic: 'Interactive Slack deal desk with 1-click claim',
-      detail: 'Instant channel notification with calendar link, enriched company dossier, and claim button.',
+      deterministic: 'Interactive Slack Block Kit deal dossier (1-click claim)',
+      detail: '<60s total target SLA with enriched dossier, calendar booking link, and 5-min dead-letter escalation.',
     },
     {
       metric: 'Human Triage Overhead',
       manual: '15–20 hours/week spent on manual copy-pasting',
       deterministic: '0 hours (Fully automated deterministic execution)',
-      detail: 'SDRs focus entirely on qualified buyer engagement rather than cross-referencing LinkedIn.',
+      detail: 'SDRs focus on qualified buyer engagement rather than cross-referencing LinkedIn.',
     },
     {
       metric: 'Pure Economic Recovery',
-      manual: '-$454,800 / year (Continuous 30%+ pipeline leakage, 1.5 FTE SDR payroll drag & API waste)',
-      deterministic: '+$454,800 / year ($360k pipeline recovery + $75k SDR payroll reclaimed + $19.8k API salvage)',
-      detail: 'Modeled on a standard B2B SaaS baseline ($25k ACV, 40 high-intent inbound demo requests/month).',
+      manual: '-$454,800 / year (30% latency decay + 1.5 FTE SDR drag + API waste)',
+      deterministic: '+$454,800 / year ($360k ARR recovery + $94.8k op savings baseline)',
+      detail: 'Standard Enterprise Baseline ($25,000 ACV, 40 inbound demos/mo, 10% win rate). Calibrated in Stage 1.',
     },
   ];
 
-  // Interactive Pricing Card State: active selection + hover focus
-  const [selectedTier, setSelectedTier] = useState<'tier-1' | 'tier-2' | 'tier-3'>('tier-2');
-  const [hoveredTier, setHoveredTier] = useState<'tier-1' | 'tier-2' | 'tier-3' | null>(null);
+  // Interactive Stage Card State: active selection + hover focus
+  const [selectedStage, setSelectedStage] = useState<'stage-1' | 'stage-2' | 'stage-3'>('stage-2');
+  const [hoveredStage, setHoveredStage] = useState<'stage-1' | 'stage-2' | 'stage-3' | null>(null);
 
-  // The effectively focused tier is the hovered card, or falling back to the selected card
-  const effectiveTier = hoveredTier ?? selectedTier;
+  // The effectively focused stage is the hovered card, or falling back to the selected card
+  const effectiveStage = hoveredStage ?? selectedStage;
 
-  const tiers = [
+  const stages = [
     {
-      id: 'tier-1' as const,
-      label: 'Stage 1 • 7 Business Days',
+      id: 'stage-1' as const,
+      label: 'Stage 1 • 7-Day Sprint',
       title: 'Forensic Pipeline & Latency Audit',
       desc: 'Forensic technical audit of your inbound funnel, CRM schema hygiene, and speed-to-lead routing latency.',
       price: '$3,500',
       period: 'Fixed Fee',
-      timeline: 'Delivered in 7 business days',
+      timeline: '7-day sprint • 20-minute discovery call',
       icon: Clock,
       deliverables: [
         'Complete CRM schema & field bloat teardown (HubSpot or Salesforce).',
-        'Speed-to-lead webhook & routing latency trace with millisecond logs.',
-        'Secret-shopper inbound test (Website form to SDR outreach).',
-        'Prioritized 90-day technical remediation backlog with risk scoring.',
+        'Webhook dispatch & routing latency trace calibrated to live telemetry.',
+        'Synthetic inbound test (audit@eqinhouse.com / [EQ-TEST] / Apex Global Systems).',
+        'Prioritized 90-day remediation backlog calibrating your baseline economics.',
       ],
       antiScope: 'NO production code deployment • NO ad-hoc tool setup • NO cold outreach copywriting.',
-      slaGuarantee: 'Strict 7-Day Turnaround • System Health Certification Included',
-      ctaText: 'Book Diagnostic Slot',
+      slaBadge: '7-Day Fixed Sprint • Live Telemetry Baseline Calibration',
+      ctaText: 'Book Stage 1 Audit',
       ctaHref: '/intake?tier=diagnostic',
     },
     {
-      id: 'tier-2' as const,
-      label: '★ MOST SELECTED • Stage 2 • 30 Calendar Days',
+      id: 'stage-2' as const,
+      label: '★ MOST SELECTED • Stage 2 • 30-Day Sprint',
       title: 'Deterministic Pipeline Deployment',
       desc: 'Turnkey engineering deployment. We install the 4 Locked Production Engines directly into your revenue stack.',
       price: '$12,500',
       period: 'Fixed Fee',
-      timeline: 'Production deployment in 30 days',
+      timeline: '30-day sprint • 4 Locked Production Engines',
       icon: Layers,
       deliverables: [
-        'Instant Inbound Dispatch Pipeline: Sub-60s SLA webhook & dynamic round-robin routing engine (Make / serverless).',
-        'Automated Buyer Intelligence Engine: Multi-vendor waterfall enrichment cascade (Clay, Apollo, Prospeo, Datagma).',
-        'Deterministic Schema & Data Governance: Custom lifecycle stage guards, write-locks, and picklist normalizations.',
-        'Interactive 1-Click Rep Alerting: Bidirectional CRM sync + interactive sub-60s Slack deal-desk alerting.',
+        'Instant Inbound Dispatch Pipeline: <500ms HTTP POST webhooks + stateless round-robin + Google/Outlook Free-Busy APIs.',
+        'Automated Buyer Intelligence Engine: Pre-CRM root-domain deduplication + cost-first Apollo → Prospeo → Clearbit waterfall.',
+        'Deterministic Schema & Data Governance: System-only write locks, strict ISO picklists, monotonic lifecycle states, audit logs.',
+        'Interactive 1-Click Rep Alerting: Slack Block Kit deal dossiers in <60s total target SLA + 5-min dead-letter escalation.',
       ],
       antiScope: 'NO front-end CMS web builds • NO manual SDR list generation • NO custom internal software coding.',
-      slaGuarantee: '30-Day Fixed-Scope Delivery • Zero Billable Hour Overages',
+      slaBadge: '30-Day Fixed-Scope Delivery • Zero Billable Hour Overages',
       ctaText: 'Deploy Production Engines',
       ctaHref: '/intake?tier=core-engine',
     },
     {
-      id: 'tier-3' as const,
-      label: 'Stage 3 • Ongoing Retainer',
+      id: 'stage-3' as const,
+      label: 'Stage 3 • Monthly Retainer',
       title: 'Active Pipeline Safeguard Retainer',
       desc: 'Dedicated systems governance and schema protection for scaleups shipping new product lines, territories, and multi-channel motions.',
       price: '$6,500',
       period: '/ Month',
-      timeline: 'Quarterly commitment • Async SLA',
+      timeline: 'Monthly recurring • Async Target SLA',
       icon: Shield,
       deliverables: [
-        '1 major architectural sprint per month (e.g., expansion routing, scoring model).',
+        '1 major architectural update per month (e.g., expansion routing, scoring model).',
         'Weekly async triage & schema change management via GitHub/Linear.',
-        'Custom webhook & API endpoint maintenance with 99.9% uptime.',
+        'Webhook & API endpoint maintenance with dead-letter escalation monitoring.',
         'Bi-weekly 45-min strategic sync with CRO or VP Revenue Operations.',
       ],
       antiScope: 'NO operational triage backlog • NO real-time emergency ticketing • Max 1 strategic architecture update per sprint.',
-      slaGuarantee: 'Quarterly Commitment • Continuous Systems Safeguard',
+      slaBadge: 'Monthly Recurring • Continuous Systems Safeguard',
       ctaText: 'Retain Systems Architecture',
       ctaHref: '/intake?tier=fractional',
     },
@@ -263,15 +263,15 @@ export const ServicesPage: React.FC = () => {
 
           {/* Summary Footnote / Caption */}
           <p className="mt-4 text-xs text-[var(--text-secondary)] leading-relaxed font-sans border-t border-[var(--border-subtle)] pt-4">
-            Economic recovery modeled on a standard B2B SaaS baseline ($25k ACV, 40 high-intent inbound demo requests/month): eliminates continuous 30%+ speed-to-lead pipeline leakage (+$360,000/yr ARR), reclaims 1.5 FTE in manual SDR research payroll ($75,000/yr), and slashes redundant enrichment API credit burn by 55% ($19,800/yr).
+            Standard Enterprise Baseline (calibrated to live client telemetry during Stage 1) modeled on $25,000 ACV, 40 inbound demos/month, 30% latency decay, and 10% win rate: +$360,000/yr ARR pipeline recovery baseline plus $94,800/yr operational savings ($75,000 reclaimed SDR research time + $19,800 Clay enrichment optimization &mdash; 55% of $36,000/yr spend). Against $81,000 Year-1 studio investment ($3,500 Stage 1 + $12,500 Stage 2 + 10 &times; $6,500 Stage 3), projected net operational surplus is +$13,800/yr before any conversion lift (~5.6x gross baseline impact).
           </p>
 
           {/* Banner */}
           <div className="mt-4 p-4 rounded-xl bg-[#FAF8F5] border border-[var(--border-subtle)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-sans">
             <span className="text-[var(--text-secondary)]">
               {comparisonMode === 'manual'
-                ? 'Manual SDR bottlenecks lead to a 391% decrease in qualification rates according to Harvard Business Review.'
-                : 'Deterministic automated data plumbing secures sub-60s response times and delivers +$454,800/yr in pure economic recovery.'}
+                ? 'MIT/HBR research: Qualification drops 4x (75%) past 10 minutes vs. 5 minutes, and leads are 21x less likely to qualify at 30 minutes.'
+                : 'Sub-60s target SLA responses convert nearly 5x better (Velocify) with +$454,800/yr Standard Enterprise Baseline gross impact.'}
             </span>
             <Link
               to="/intake"
@@ -284,7 +284,7 @@ export const ServicesPage: React.FC = () => {
       </section>
 
       {/* =========================================================================
-          SECTION 3: 3 STRICT TIERED PRICING CARDS (INTERACTIVE SELECTION)
+          SECTION 3: THREE-STAGE ENGINEERING ROADMAP (INTERACTIVE SELECTION)
          ========================================================================= */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-12">
@@ -292,25 +292,25 @@ export const ServicesPage: React.FC = () => {
             Three-Stage Engineering Roadmap. Bound By Contract.
           </h2>
           <p className="mt-2 text-base text-[var(--text-secondary)] max-w-xl mx-auto font-sans">
-            Clear deliverables, locked execution timelines, and strict anti-scope definitions to guarantee results.
+            Clear deliverables, locked execution timelines, and strict anti-scope definitions for consistent engineering outcomes.
           </p>
         </div>
 
-        {/* Card Grid with container onMouseLeave to reset to selectedTier */}
+        {/* Card Grid with container onMouseLeave to reset to selectedStage */}
         <div 
-          onMouseLeave={() => setHoveredTier(null)}
+          onMouseLeave={() => setHoveredStage(null)}
           className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch"
         >
-          {tiers.map((tier) => {
-            const isFocused = effectiveTier === tier.id;
-            const isSelected = selectedTier === tier.id;
-            const Icon = tier.icon;
+          {stages.map((stage) => {
+            const isFocused = effectiveStage === stage.id;
+            const isSelected = selectedStage === stage.id;
+            const Icon = stage.icon;
 
             return (
               <TiltCard
-                key={tier.id}
-                onClick={() => setSelectedTier(tier.id)}
-                onMouseEnter={() => setHoveredTier(tier.id)}
+                key={stage.id}
+                onClick={() => setSelectedStage(stage.id)}
+                onMouseEnter={() => setHoveredStage(stage.id)}
                 hoverEffect={true}
                 maxTiltDeg={2.5}
                 style={{
@@ -327,11 +327,11 @@ export const ServicesPage: React.FC = () => {
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full bg-[#6366F1] text-white text-[11px] font-mono font-semibold uppercase tracking-wider flex items-center gap-1 shadow-xs pointer-events-none whitespace-nowrap z-20">
                     <Sparkles className="h-3 w-3" />
                     <span>
-                      {tier.id === 'tier-2' && isSelected
+                      {stage.id === 'stage-2' && isSelected
                         ? '★ MOST SELECTED'
                         : isSelected
                         ? '★ ACTIVE SELECTION'
-                        : tier.id === 'tier-2'
+                        : stage.id === 'stage-2'
                         ? '★ MOST SELECTED'
                         : '★ ACTIVE SELECTION'}
                     </span>
@@ -346,27 +346,27 @@ export const ServicesPage: React.FC = () => {
                         ? 'bg-indigo-50 text-[#6366F1] border-indigo-200 font-semibold' 
                         : 'bg-[#f5ede4] text-[var(--text-primary)] border-[#e6ded5]'
                     }`}>
-                      {tier.label}
+                      {stage.label}
                     </span>
                     <Icon className={`h-4 w-4 transition-colors ${isFocused ? 'text-[#6366F1]' : 'text-[var(--text-secondary)]'}`} />
                   </div>
 
                   <h3 className="text-2xl font-serif text-[var(--text-primary)] font-normal">
-                    {tier.title}
+                    {stage.title}
                   </h3>
                   <p className="text-xs text-[var(--text-secondary)] mt-1 leading-relaxed font-sans min-h-[36px]">
-                    {tier.desc}
+                    {stage.desc}
                   </p>
 
                   {/* Pricing Box */}
                   <div className="mt-6 mb-6 p-4 rounded-xl bg-white border border-[var(--border-subtle)] transition-colors">
                     <div className="flex items-baseline gap-1.5">
-                      <span className="text-3xl font-serif text-[var(--text-primary)] font-normal">{tier.price}</span>
-                      <span className="text-xs text-[var(--text-secondary)] font-medium uppercase font-sans">{tier.period}</span>
+                      <span className="text-3xl font-serif text-[var(--text-primary)] font-normal">{stage.price}</span>
+                      <span className="text-xs text-[var(--text-secondary)] font-medium uppercase font-sans">{stage.period}</span>
                     </div>
                     <div className="text-xs text-[var(--text-primary)] mt-1 font-medium flex items-center gap-1 font-sans">
                       <Check className="h-3.5 w-3.5 text-[#059669]" />
-                      <span>{tier.timeline}</span>
+                      <span>{stage.timeline}</span>
                     </div>
                   </div>
 
@@ -376,7 +376,7 @@ export const ServicesPage: React.FC = () => {
                       Included Deliverables:
                     </div>
                     <ul className="space-y-2.5 text-xs text-[var(--text-secondary)]">
-                      {tier.deliverables.map((d, i) => (
+                      {stage.deliverables.map((d, i) => (
                         <li key={i} className="flex items-start gap-2">
                           <Check className="h-4 w-4 text-[#6366F1] shrink-0 mt-0.5" />
                           <span>{d}</span>
@@ -392,20 +392,20 @@ export const ServicesPage: React.FC = () => {
                       <span>Strict Anti-Scope Protection:</span>
                     </div>
                     <p className="text-rose-950/80 leading-relaxed font-mono text-[11px]">
-                      {tier.antiScope}
+                      {stage.antiScope}
                     </p>
                   </div>
                 </div>
 
-                {/* Contractual SLA Guarantee Pill & Dynamic CTA Button */}
+                {/* Contractual SLA Target Pill & Dynamic CTA Button */}
                 <div className="space-y-3 pt-2">
                   <div className="w-full py-1.5 px-2.5 rounded-md bg-[#FAF8F5] border border-[#E5DDD0] text-[11px] font-mono font-medium text-[var(--text-secondary)] text-center flex items-center justify-center gap-1.5 shadow-2xs">
                     <span className="h-1.5 w-1.5 rounded-full bg-[#059669] shrink-0" />
-                    <span className="truncate">{tier.slaGuarantee}</span>
+                    <span className="truncate">{stage.slaBadge}</span>
                   </div>
 
                   <Link
-                    to={tier.ctaHref}
+                    to={stage.ctaHref}
                     onClick={(e) => e.stopPropagation()}
                     className={`w-full inline-flex items-center justify-center py-3 px-4 rounded-lg text-sm font-medium font-sans transition-all shadow-xs ${
                       isFocused
@@ -413,13 +413,49 @@ export const ServicesPage: React.FC = () => {
                         : 'text-[var(--text-primary)] bg-white hover:bg-[#f5ede4] border border-[#e6ded5]'
                     }`}
                   >
-                    <span>{tier.ctaText}</span>
+                    <span>{stage.ctaText}</span>
                     <ArrowRight className="ml-1.5 h-4 w-4" />
                   </Link>
                 </div>
               </TiltCard>
             );
           })}
+        </div>
+
+        {/* Year-1 Economics & International Billing Rails Strip */}
+        <div className="mt-10 rounded-2xl border border-[#E5DDD0] bg-[#FAF8F5] p-6 sm:p-8 shadow-subtle">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div className="space-y-2">
+              <div className="text-[11px] font-mono font-semibold text-[#6366F1] uppercase tracking-wider">
+                YEAR-1_ECONOMICS // STANDARD ENTERPRISE BASELINE
+              </div>
+              <h3 className="font-serif text-xl text-[var(--text-primary)] font-normal">
+                $81,000 Year-1 Investment vs. $94,800/yr Operational Savings
+              </h3>
+              <p className="text-xs text-[var(--text-secondary)] font-sans leading-relaxed">
+                $3,500 Stage 1 + $12,500 Stage 2 + (10 &times; $6,500) Stage 3 = <strong className="text-[var(--text-primary)]">$81,000</strong>. Against $94,800/yr baseline operational savings ($75,000 reclaimed SDR research time + $19,800 Clay optimization &mdash; 55% of $36,000/yr spend), projected net operational surplus is <strong className="text-emerald-800">+$13,800/yr</strong> before any conversion lift. Adding the +$360,000/yr ARR recovery baseline yields <strong className="text-[var(--text-primary)]">~5.6x gross baseline impact</strong>.
+              </p>
+            </div>
+
+            <div className="space-y-2.5 lg:border-l lg:border-[#E6DFD5] lg:pl-6">
+              <div className="text-[11px] font-mono font-semibold text-[#0F172A] uppercase tracking-wider">
+                APPROVED INTERNATIONAL BILLING (USD / EUR / GBP)
+              </div>
+              <p className="text-xs text-[var(--text-secondary)] font-sans leading-relaxed">
+                Exclusively for Western-incorporated B2B SaaS entities (United States, Canada, United Kingdom, European Union, and Australia).
+              </p>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 text-xs font-mono">
+                <div className="p-2.5 rounded-lg bg-white border border-[#E6DFD5]">
+                  <div className="text-[10px] uppercase text-[var(--text-secondary)]">Primary Rail</div>
+                  <div className="font-semibold text-[#0F172A] mt-0.5">Skydo US ACH/Fedwire</div>
+                </div>
+                <div className="p-2.5 rounded-lg bg-white border border-[#E6DFD5]">
+                  <div className="text-[10px] uppercase text-[var(--text-secondary)]">Secondary Rail</div>
+                  <div className="font-semibold text-[#0F172A] mt-0.5">Skydo International SWIFT</div>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

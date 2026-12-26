@@ -52,7 +52,7 @@ export const Navbar: React.FC = () => {
           <div className="flex flex-wrap items-center gap-2 sm:gap-4">
             <span className="inline-flex items-center gap-1.5 font-semibold text-[#047857] px-2.5 py-0.5 rounded bg-[#047857]/[0.08] border border-[#047857]/25">
               <span className="h-1.5 w-1.5 rounded-full bg-[#059669] animate-pulse" />
-              SPEED-TO-LEAD SLA: &lt;60s
+              TARGET SLA: &lt;60s
             </span>
             <span className="text-[#E6DFD5] hidden sm:inline">//</span>
             <span className="inline-flex items-center gap-1.5 text-[#3F3D56]">
@@ -69,7 +69,7 @@ export const Navbar: React.FC = () => {
           {/* Right Protocol Tag */}
           <div className="hidden sm:flex items-center gap-2 text-[10px] text-[#3F3D56]/80 font-semibold">
             <Shield className="h-3 w-3 text-[#6366F1]" />
-            <span>ENTERPRISE REVOPS GUARANTEE</span>
+            <span>STANDARD ENTERPRISE BASELINE</span>
           </div>
         </div>
       </div>
@@ -123,13 +123,13 @@ export const Navbar: React.FC = () => {
               })}
             </div>
 
-            {/* Right Action CTA: Book Diagnostic (Primary CTA button #6366F1) */}
+            {/* Right Action CTA: Stage 1 Audit (Primary CTA button #6366F1) */}
             <div className="hidden sm:flex items-center space-x-3">
               <Link
                 to="/intake"
                 className="inline-flex items-center justify-center px-4 py-2 text-xs sm:text-sm font-medium text-white bg-[#6366F1] hover:bg-[#4F46E5] rounded-lg transition-colors shadow-sm group active:scale-98"
               >
-                <span>Book Diagnostic</span>
+                <span>Stage 1 Audit</span>
                 <ArrowRight className="ml-1.5 h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
@@ -140,7 +140,7 @@ export const Navbar: React.FC = () => {
                 to="/intake"
                 className="px-3 py-1.5 text-xs font-medium text-white bg-[#6366F1] hover:bg-[#4F46E5] rounded-lg shadow-xs"
               >
-                Book Diagnostic
+                Stage 1 Audit
               </Link>
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
@@ -182,7 +182,7 @@ export const Navbar: React.FC = () => {
                     onClick={() => setMobileMenuOpen(false)}
                     className="w-full flex items-center justify-center px-4 py-2.5 rounded-lg text-sm font-medium text-white bg-[#6366F1] text-center"
                   >
-                    Book Diagnostic
+                    Stage 1 Audit
                   </Link>
                 </div>
               </motion.div>

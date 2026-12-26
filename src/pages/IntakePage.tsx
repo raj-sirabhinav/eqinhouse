@@ -48,35 +48,35 @@ export const IntakePage: React.FC = () => {
   const getPackageDisplayTitle = (pkg: PackageTier) => {
     switch (pkg) {
       case 'diagnostic':
-        return '7-Day GTM Architecture Diagnostic';
+        return 'Stage 1: Forensic Pipeline & Latency Audit';
       case 'core-engine':
-        return 'Core GTM Engine Sprint (30-Day)';
+        return 'Stage 2: Deterministic Pipeline Deployment';
       case 'fractional':
-        return 'Fractional Systems Architecture';
+        return 'Stage 3: Active Pipeline Safeguard Retainer';
     }
   };
 
   const getTimelineText = (pkg: PackageTier) => {
     switch (pkg) {
       case 'diagnostic':
-        return '7 Business Days from Kickoff';
+        return '7-Day Sprint • 20-Minute Discovery Call';
       case 'core-engine':
-        return '30 Calendar Days Fixed-Scope';
+        return '30-Day Sprint • 4 Locked Production Engines';
       case 'fractional':
-        return 'Quarterly Commitment • Async SLA';
+        return 'Monthly Recurring • Async Target SLA';
     }
   };
 
   // Dynamic Cal link mapping based on user's selected package
   const getCalLink = (pkg: string): string => {
     const title = getPackageDisplayTitle(pkg as PackageTier) || pkg || '';
-    if (title.includes('7-Day') || title.includes('Tier 1') || pkg === 'diagnostic') {
+    if (title.includes('Stage 1') || title.includes('Forensic') || pkg === 'diagnostic') {
       return 'eqinhouse/diagnostic';
     }
-    if (title.includes('Core GTM') || title.includes('Tier 2') || pkg === 'core-engine') {
+    if (title.includes('Stage 2') || title.includes('Deterministic') || pkg === 'core-engine') {
       return 'eqinhouse/sprint';
     }
-    if (title.includes('Fractional') || title.includes('Tier 3') || pkg === 'fractional') {
+    if (title.includes('Stage 3') || title.includes('Safeguard') || pkg === 'fractional') {
       return 'eqinhouse/fractional';
     }
     return 'eqinhouse/diagnostic';
@@ -295,10 +295,10 @@ export const IntakePage: React.FC = () => {
           <span>Executive Technical Intake &bull; Senior Architects Only</span>
         </div>
         <h1 className="text-4xl sm:text-5xl font-serif text-[var(--text-primary)] tracking-tight font-normal">
-          Book GTM Architecture Diagnostic
+          Book Stage 1 Audit
         </h1>
         <p className="mt-2 text-sm sm:text-base text-[var(--text-secondary)] font-sans">
-          7-day forensic audit of your inbound pipeline, CRM data hygiene, and webhook SLAs.
+          7-day forensic audit of your inbound pipeline, CRM schema governance, and &lt;500ms webhook dispatch.
         </p>
       </div>
 
@@ -484,7 +484,7 @@ export const IntakePage: React.FC = () => {
                             <AlertTriangle className="h-3.5 w-3.5 text-[#ca8a04]" />
                             <span>Enterprise Advisory:</span>
                           </div>
-                          Our custom RevOps engineering is calibrated for $15k+ ACVs where sub-60s SLA produces immediate 6-figure ROI.
+                          Our custom RevOps engineering is calibrated for $15k+ ACVs and Western-incorporated entities (US, CA, UK, EU, AU) using USD/EUR/GBP billing.
                         </div>
                       )}
                     </div>
@@ -601,15 +601,18 @@ export const IntakePage: React.FC = () => {
                         className="w-full px-3.5 py-2.5 rounded-lg border border-[var(--border-subtle)] text-[var(--text-primary)] text-xs font-medium focus:outline-none focus:border-[#6366F1] bg-white cursor-pointer"
                       >
                         <option value="diagnostic">
-                          Tier 1: 7-Day GTM Architecture Diagnostic ($3,500 Fixed)
+                          Stage 1: Forensic Pipeline &amp; Latency Audit ($3,500 Fixed &bull; 7-Day Sprint)
                         </option>
                         <option value="core-engine">
-                          Tier 2: Core GTM Engine Sprint ($12,500 Fixed // 30 Days)
+                          Stage 2: Deterministic Pipeline Deployment ($12,500 Fixed &bull; 30-Day Sprint)
                         </option>
                         <option value="fractional">
-                          Tier 3: Fractional Systems Architecture ($6,500/mo Retainer)
+                          Stage 3: Active Pipeline Safeguard Retainer ($6,500/mo Recurring)
                         </option>
                       </select>
+                      <p className="mt-1.5 text-[11px] font-mono text-[var(--text-secondary)]">
+                        Western-incorporated entities (US, CA, UK, EU, AU) &bull; USD/EUR/GBP via Skydo US ACH/Fedwire (Primary) or Skydo International SWIFT (Secondary).
+                      </p>
                     </div>
 
                     {/* Nav buttons */}
@@ -667,7 +670,7 @@ export const IntakePage: React.FC = () => {
                             <span>PRIORITY_ROUTING: ACTIVE</span>
                           </div>
                           <h2 className="font-serif text-2xl sm:text-3xl text-[#000000] font-normal leading-snug tracking-tight">
-                            Select Your Architecture Diagnostic Session
+                            Select Your 20-Minute Discovery Call
                           </h2>
                           <p className="text-xs sm:text-sm text-[#334155] leading-relaxed pt-1 font-sans">
                             Choose a time with our systems team below. Pre-filled with your intake parameters.
@@ -744,7 +747,7 @@ export const IntakePage: React.FC = () => {
                                   Abhinav Raj <span className="text-[#64748B] font-medium">(Principal Systems Architect)</span>
                                 </div>
                                 <div className="text-[11px] text-[#64748B] mt-0.5">
-                                  30-Min Forensic GTM Diagnostic Briefing
+                                  20-Minute Discovery Call &bull; Stage 1 Audit Briefing
                                 </div>
                               </div>
                             </div>

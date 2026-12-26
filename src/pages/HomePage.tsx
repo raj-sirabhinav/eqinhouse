@@ -42,31 +42,37 @@ export const HomePage: React.FC = () => {
     }
   }, [pipelineMode]);
 
-  // Dynamic calculations
+  // Dynamic calculations aligned to Standard Enterprise Baseline ($25,000 ACV, 40 inbound demos/mo, 10% win rate)
   const metrics = useMemo(() => {
-    let dropoffText = 'Optimal SLA (< 5m)';
+    let dropoffText = '0% Decay (Target <60s SLA)';
     let dropoffPercent = 0;
     let burnAmount = 0;
-    const isDegraded = latencyMinutes > 8;
-    const isOptimal = latencyMinutes <= 2;
+    const isDegraded = latencyMinutes >= 10;
+    const isOptimal = latencyMinutes <= 5;
 
-    if (latencyMinutes <= 2) {
-      dropoffText = '0% (Optimal SLA)';
+    if (latencyMinutes <= 1) {
+      dropoffText = '0% Decay (Target <60s SLA)';
       dropoffPercent = 0;
       burnAmount = 0;
     } else if (latencyMinutes <= 5) {
-      dropoffText = '18% Drop-off (Initial Friction)';
-      dropoffPercent = 18;
-      burnAmount = Math.round(latencyMinutes * 7500);
+      dropoffText = 'Optimal 5-Min Window';
+      dropoffPercent = Math.round(((latencyMinutes - 1) / 4) * 10);
+      burnAmount = Math.round(((latencyMinutes - 1) / 4) * 36000);
     } else if (latencyMinutes <= 9) {
-      dropoffText = `${Math.round(40 + (latencyMinutes - 5) * 60)}% Drop-off (High Churn)`;
-      dropoffPercent = Math.round(40 + (latencyMinutes - 5) * 60);
-      burnAmount = Math.round(latencyMinutes * 9500);
+      dropoffText = `~${Math.round(15 + ((latencyMinutes - 5) / 4) * 50)}% Qual. Decay`;
+      dropoffPercent = Math.round(15 + ((latencyMinutes - 5) / 4) * 50);
+      burnAmount = Math.round(36000 + ((latencyMinutes - 5) / 4) * 144000);
+    } else if (latencyMinutes < 30) {
+      // MIT/HBR 5m vs 10m decay cliff: 4x (75%) drop past 10 minutes
+      dropoffText = '4x (75%) Drop vs. 5m';
+      dropoffPercent = 75;
+      burnAmount = Math.round(180000 + ((latencyMinutes - 10) / 20) * 90000);
     } else {
-      // 10+ mins: Harvard Business Review benchmark
-      dropoffText = '391% Qualification Drop-off';
-      dropoffPercent = 391;
-      burnAmount = Math.round((latencyMinutes / 42) * 420000);
+      // MIT/HBR 30-minute cliff: 21x less likely to qualify vs. 5 minutes
+      // At 42m industry avg lag = exact $360,000/yr ARR recovery baseline (30% decay × 40/mo × 12 × 10% win × $25k ACV)
+      dropoffText = '21x Harder to Qualify';
+      dropoffPercent = 95;
+      burnAmount = Math.min(480000, Math.round(270000 + ((latencyMinutes - 30) / 12) * 90000));
     }
 
     return {
@@ -109,7 +115,7 @@ export const HomePage: React.FC = () => {
               className="text-4xl sm:text-5xl lg:text-6xl font-serif text-[#000000] leading-[1.08] tracking-tight font-normal"
             >
               Legacy Inbound Routing Degrades Prospect Qualification{' '}
-              <span className="italic text-[#6366F1]">by 21x Past the 5-Minute Mark.</span>
+              <span className="italic text-[#6366F1]">by 21x by the 30-Minute Mark.</span>
             </motion.h1>
 
             <div className="relative mt-6 max-w-xl">
@@ -122,7 +128,7 @@ export const HomePage: React.FC = () => {
                 id="hero-research-text"
                 className="text-base sm:text-lg text-[#3F3D56] leading-relaxed font-sans font-normal relative z-10"
               >
-                MIT research reveals reps responding within 5 minutes are 21x more likely to qualify prospects. We engineer instant inbound dispatch, automated buyer intelligence, and deterministic CRM governance so your sales team locks in that window every single time.
+                MIT/HBR research shows qualification drops 4x (75%) past 10 minutes vs. 5 minutes, and leads are 21x less likely to qualify at 30 minutes. Velocify reports sub-60s responses convert nearly 5x better. We engineer instant inbound dispatch, automated buyer intelligence, and deterministic CRM governance to lock in that window.
               </p>
             </div>
 
@@ -137,7 +143,7 @@ export const HomePage: React.FC = () => {
                 to="/intake"
                 className="inline-flex items-center justify-center px-6 py-3.5 rounded-lg text-sm font-semibold text-white bg-[#6366F1] hover:bg-[#4F46E5] shadow-xs hover:shadow-sm transition-all group"
               >
-                <span>Book GTM Architecture Diagnostic ($3,500)</span>
+                <span>Book Stage 1 Audit ($3,500)</span>
                 <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
 
@@ -158,7 +164,7 @@ export const HomePage: React.FC = () => {
                 title="Hover to accelerate telemetry pipeline"
               >
                 <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                <span>Deterministic &lt;60s SLA</span>
+                <span>&lt;60s Target SLA</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="h-3.5 w-3.5 text-[#6366F1]" />
@@ -193,7 +199,7 @@ export const HomePage: React.FC = () => {
                 </div>
                 <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 font-semibold flex items-center gap-1">
                   <TrendingUp className="h-3 w-3 text-emerald-600" />
-                  <span>COMPOUNDING ROI</span>
+                  <span>STANDARD BASELINE</span>
                 </span>
               </div>
 
@@ -203,7 +209,7 @@ export const HomePage: React.FC = () => {
                 {/* Connecting backbone trace */}
                 <div className="absolute left-[19px] top-6 bottom-6 w-[2px] bg-gradient-to-b from-cyan-400 via-amber-400 to-emerald-500 opacity-30 pointer-events-none" />
 
-                {/* Pillar 01: Inbound Webhook Routing (<60s SLA) */}
+                {/* Pillar 01: Instant Inbound Dispatch Pipeline (<60s Target SLA) */}
                 <div className="relative flex items-start gap-3.5 p-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] hover:border-cyan-300 transition-colors group">
                   <div className="relative z-10 w-7 h-7 rounded-lg bg-cyan-600 text-white flex items-center justify-center shrink-0 shadow-xs">
                     <Zap className="h-3.5 w-3.5" />
@@ -211,7 +217,7 @@ export const HomePage: React.FC = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[#0f172a] tracking-tight">
-                        Pillar 01: Inbound Webhook Routing
+                        Pillar 01: Instant Inbound Dispatch Pipeline
                       </span>
                       <span 
                         onMouseEnter={() => triggerTelemetryBoost(3.2)}
@@ -219,15 +225,15 @@ export const HomePage: React.FC = () => {
                         className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm bg-cyan-50 text-cyan-700 border border-cyan-200 shrink-0 font-semibold cursor-pointer hover:bg-cyan-100 transition-colors"
                         title="Hover to accelerate telemetry pipeline"
                       >
-                        &lt;60s SLA
+                        &lt;60s Target SLA
                       </span>
                     </div>
                     <p className="text-[11px] text-[#64748b] mt-0.5 leading-snug">
-                      Sub-120ms ingestion and instantaneous Slack calendar handoff before prospect intent decays.
+                      &lt;500ms HTTP POST webhook dispatch decoupled from CRM polling, stateless round-robin + Google/Outlook Free-Busy APIs.
                     </p>
                     <div className="mt-1.5 flex items-center gap-1.5 text-[10px] font-mono text-cyan-700 font-medium">
                       <CheckCircle2 className="h-3 w-3 text-cyan-600" />
-                      <span>+391% contact rate retained</span>
+                      <span>Nearly 5x conversion advantage (Velocify)</span>
                     </div>
                   </div>
                 </div>
@@ -248,18 +254,18 @@ export const HomePage: React.FC = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[#0f172a] tracking-tight">
-                        Pillar 02: Automated Waterfall Enrichment
+                        Pillar 02: Automated Buyer Intelligence Engine
                       </span>
                       <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm bg-amber-50 text-amber-700 border border-amber-200 shrink-0 font-semibold">
                         95%+ Match
                       </span>
                     </div>
                     <p className="text-[11px] text-[#64748b] mt-0.5 leading-snug">
-                      Apollo &rarr; Prospeo &rarr; Datagma cascade. Verified mobile dials and executive work emails.
+                      Pre-CRM root-domain deduplication + cost-first Apollo &rarr; Prospeo &rarr; Clearbit waterfall.
                     </p>
                     <div className="mt-1.5 flex items-center gap-1.5 text-[10px] font-mono text-amber-700 font-medium">
                       <CheckCircle2 className="h-3 w-3 text-amber-600" />
-                      <span>15+ hrs/rep/week reclaimed</span>
+                      <span>$94,800/yr op savings baseline</span>
                     </div>
                   </div>
                 </div>
@@ -280,14 +286,14 @@ export const HomePage: React.FC = () => {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-semibold text-[#0f172a] tracking-tight">
-                        Pillar 03: Governed CRM Architecture
+                        Pillar 03: Deterministic Schema &amp; Data Governance
                       </span>
                       <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-sm bg-blue-50 text-blue-700 border border-blue-200 shrink-0 font-semibold">
                         0 Schema Drift
                       </span>
                     </div>
                     <p className="text-[11px] text-[#64748b] mt-0.5 leading-snug">
-                      Root-domain deduplication, locked picklists, and deterministic ownership assignment.
+                      System-only write locks, strict ISO picklists, monotonic lifecycle states, and audit logs.
                     </p>
                     <div className="mt-1.5 flex items-center gap-1.5 text-[10px] font-mono text-blue-700 font-medium">
                       <CheckCircle2 className="h-3 w-3 text-blue-600" />
@@ -300,7 +306,7 @@ export const HomePage: React.FC = () => {
                 <div className="flex justify-center -my-1">
                   <span className="text-[10px] font-mono text-[#94a3b8] flex items-center gap-1 border-t border-dotted border-[#cbd5e1] pt-1 px-2">
                     <span className="h-1 w-1 rounded-full bg-emerald-500 animate-pulse" />
-                    <span>&bull; compounded conversion</span>
+                    <span>&bull; calibrated in stage 1</span>
                   </span>
                 </div>
 
@@ -312,11 +318,11 @@ export const HomePage: React.FC = () => {
                         <TrendingUp className="h-3 w-3" />
                       </div>
                       <span className="text-[11px] font-mono font-semibold text-slate-200 tracking-wider">
-                        FINANCIAL OUTCOME // 12-MONTH IMPACT
+                        STANDARD ENTERPRISE BASELINE
                       </span>
                     </div>
                     <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-500 text-white font-bold tracking-tight shadow-xs">
-                      ROI: 12.8x
+                      ~5.6x Gross
                     </span>
                   </div>
 
@@ -324,26 +330,26 @@ export const HomePage: React.FC = () => {
                   <div className="grid grid-cols-2 gap-2.5 mb-2">
                     <div className="p-2 rounded-lg bg-white/5 border border-white/10">
                       <div className="text-base font-bold text-emerald-400 font-mono tracking-tight leading-none">
-                        +$420,000 / yr
+                        +$360,000 / yr
                       </div>
                       <div className="text-[10px] text-slate-300 mt-1 leading-tight">
-                        Protected pipeline from sub-60s speed-to-lead
+                        ARR pipeline recovery baseline (&lt;60s target SLA)
                       </div>
                     </div>
 
                     <div className="p-2 rounded-lg bg-white/5 border border-white/10">
                       <div className="text-base font-bold text-cyan-300 font-mono tracking-tight leading-none">
-                        60+ Hours / mo
+                        $94,800 / yr
                       </div>
                       <div className="text-[10px] text-slate-300 mt-1 leading-tight">
-                        Rep selling capacity restored from manual research
+                        Op savings ($75k SDR + $19.8k Clay; +$13.8k net)
                       </div>
                     </div>
                   </div>
 
                   {/* Modeled assumption sub-text */}
                   <div className="text-[10px] font-mono text-slate-400 text-center">
-                    Modeled on $25k–$35k ACV across 40 inbounds/mo
+                    $25k ACV &bull; 40 inbounds/mo &bull; $81k Yr-1 investment &bull; Calibrated in Stage 1
                   </div>
                 </div>
 
@@ -353,10 +359,10 @@ export const HomePage: React.FC = () => {
               <div className="mt-4 pt-3 border-t border-[#f1f5f9] flex items-center justify-between text-[11px] font-mono text-[#64748b]">
                 <span className="flex items-center gap-1.5 font-semibold text-[#0f172a]">
                   <TrendingUp className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>TOTAL PIPELINE LIFT: +$420K</span>
+                  <span>GROSS BASELINE: +$454,800/YR</span>
                 </span>
                 <span className="text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-sm border border-emerald-200">
-                  GUARANTEED DETERMINISTIC SLA
+                  SUB-60S TARGET SLA
                 </span>
               </div>
             </TiltCard>
@@ -399,7 +405,7 @@ export const HomePage: React.FC = () => {
             <div>
               <div className="flex items-center gap-2 text-xs font-mono font-semibold text-[#6366F1] uppercase tracking-wider">
                 <Sliders className="h-3.5 w-3.5" />
-                <span>FINANCIAL_IMPACT_CALCULATOR // HBR BENCHMARK</span>
+                <span>FINANCIAL_IMPACT_CALCULATOR // STANDARD ENTERPRISE BASELINE</span>
               </div>
               <h2 className="text-2xl sm:text-3xl font-serif text-[#000000] font-normal mt-1">
                 Pipeline Latency &amp; Financial Impact Calculator
@@ -420,7 +426,7 @@ export const HomePage: React.FC = () => {
                     : 'bg-[#E6DFD5]/40 text-[#3F3D56] hover:bg-[#E6DFD5]/70 hover:text-[#000000]'
                 }`}
               >
-                1m (Automated SLA)
+                1m (Target SLA)
               </button>
               <button
                 type="button"
@@ -434,7 +440,7 @@ export const HomePage: React.FC = () => {
                     : 'bg-[#E6DFD5]/40 text-[#3F3D56] hover:bg-[#E6DFD5]/70 hover:text-[#000000]'
                 }`}
               >
-                10m (Decay Point)
+                10m (4x Decay Cliff)
               </button>
               <button
                 type="button"
@@ -483,9 +489,9 @@ export const HomePage: React.FC = () => {
                 className="w-full h-2.5 bg-[#E6DFD5] rounded-lg appearance-none cursor-pointer accent-[#6366F1] focus:outline-none"
               />
               <div className="flex justify-between text-[11px] font-mono text-[#3F3D56]/70 mt-2">
-                <span>&lt;1m (Deterministic Webhook)</span>
-                <span className="text-[#6366F1] font-semibold">10m (Qualification Drop)</span>
-                <span>42m (SDR Triage Lag)</span>
+                <span>&lt;1m (Target Webhook SLA)</span>
+                <span className="text-[#6366F1] font-semibold">10m (4x / 75% Drop)</span>
+                <span>30m–42m (21x / Avg Lag)</span>
                 <span>60m+ (Cold Lead)</span>
               </div>
             </div>
@@ -500,8 +506,8 @@ export const HomePage: React.FC = () => {
                 </div>
                 <div className="text-[11px] text-[#3F3D56]">
                   {metrics.isDegraded 
-                    ? 'Harvard Business Review: 391% drop in contact rate after 10m.' 
-                    : 'Near 100% connection probability within 5 minutes.'}
+                    ? 'MIT/HBR: 4x (75%) drop past 10m vs. 5m; 21x less likely to qualify at 30m.' 
+                    : 'Sub-60s responses convert nearly 5x better (Velocify).'}
                 </div>
               </div>
 
@@ -512,18 +518,18 @@ export const HomePage: React.FC = () => {
                   {metrics.burnAmount === 0 ? '$0 / yr Protected' : `-$${metrics.burnAmount.toLocaleString()} / yr`}
                 </div>
                 <div className="text-[11px] text-[#3F3D56]">
-                  Modeled on $25k ACV with 40 inbound requests / month.
+                  Standard Baseline: $25,000 ACV &times; 40 inbound demos/mo &times; 10% win rate.
                 </div>
               </div>
 
               {/* Metric 3: Salvaged ARR */}
               <div className="p-4 rounded-xl bg-[#6366F1]/5 border border-[#6366F1]/20 space-y-1">
-                <div className="text-xs font-mono text-[#6366F1] uppercase font-semibold">Deterministic Recovery</div>
+                <div className="text-xs font-mono text-[#6366F1] uppercase font-semibold">ARR Pipeline Recovery Baseline</div>
                 <div className="text-2xl font-serif text-[#6366F1] font-normal">
-                  +$420,000 / yr
+                  +$360,000 / yr
                 </div>
                 <div className="text-[11px] text-[#3F3D56]">
-                  Recovered by achieving &lt;60s SLA handoffs directly to AE calendars.
+                  40/mo &times; 30% latency decay &times; 10% win &times; $25k ACV (+ $94,800/yr op savings).
                 </div>
               </div>
             </div>
@@ -532,14 +538,14 @@ export const HomePage: React.FC = () => {
             <div className="pt-4 border-t border-[#E6DFD5] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-sans">
               <span className="text-[#3F3D56]">
                 {metrics.isDegraded 
-                  ? 'Key finding: Buyers delayed past 10 minutes are 6x more likely to purchase from the fastest responder.'
-                  : 'Automated workflow: Immediate webhook capture, 3-tier Clay enrichment, and instant Slack deal-desk alert.'}
+                  ? 'Key finding: Qualification drops 4x (75%) past 10m vs. 5m, and leads are 21x less likely to qualify at 30m (MIT/HBR).'
+                  : 'Automated workflow: <500ms HTTP POST webhook, cost-first Apollo → Prospeo → Clearbit waterfall, and Slack Block Kit alert.'}
               </span>
               <Link
                 to="/intake"
                 className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-medium text-white bg-[#6366F1] hover:bg-[#4F46E5] transition-colors shrink-0 shadow-xs"
               >
-                <span>Fix Inbound Latency with Diagnostic</span>
+                <span>Fix Latency with Stage 1 Audit</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>
@@ -560,7 +566,7 @@ export const HomePage: React.FC = () => {
               <div className="space-y-2">
                 <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#E6DFD5]/40 border border-[#E6DFD5] text-xs font-mono text-[#3F3D56]">
                   <span className={`h-2 w-2 rounded-full ${pipelineMode === 'deterministic' ? 'bg-[#6366F1] animate-pulse' : 'bg-rose-500'}`} />
-                  <span>SYS_ROUTING_ENGINE &bull; SLA &lt;60s</span>
+                  <span>SYS_ROUTING_ENGINE &bull; TARGET SLA &lt;60s</span>
                 </div>
                 <h2 className="text-3xl sm:text-4xl font-serif text-[#000000] tracking-tight font-normal">
                   From Inbound Form Fill to Rep Outreach in Under 60 Seconds
@@ -587,7 +593,7 @@ export const HomePage: React.FC = () => {
                     }`}
                   >
                     <Zap className="w-3.5 h-3.5" />
-                    <span>Deterministic Webhook Automation (&lt;60s SLA)</span>
+                    <span>Deterministic Webhook Automation (&lt;60s Target SLA)</span>
                   </button>
 
                   <button
@@ -617,7 +623,7 @@ export const HomePage: React.FC = () => {
                   <>
                     <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#6366F1]/10 text-[#6366F1] font-semibold border border-[#6366F1]/30">
                       <span className="h-1.5 w-1.5 rounded-full bg-[#6366F1] animate-ping" />
-                      &lt;60s SLA Guaranteed
+                      &lt;60s Target SLA
                     </span>
                     <span className="text-[#3F3D56]">Total Latency: <strong className="text-[#000000]">28.6s End-to-End</strong></span>
                     <span className="text-[#E6DFD5] hidden sm:inline">&bull;</span>
@@ -631,7 +637,7 @@ export const HomePage: React.FC = () => {
                     </span>
                     <span className="text-[#3F3D56]">Triage Latency: <strong className="text-rose-700">42.4m Average First Touch</strong></span>
                     <span className="text-[#E6DFD5] hidden sm:inline">&bull;</span>
-                    <span className="text-rose-700 hidden sm:inline font-semibold">391% Qualification Drop-off (HBR)</span>
+                    <span className="text-rose-700 hidden sm:inline font-semibold">4x (75%) Drop at 10m &bull; 21x at 30m</span>
                   </>
                 )}
               </div>
@@ -794,10 +800,10 @@ export const HomePage: React.FC = () => {
 
                   <div>
                     <h3 className="text-base font-serif text-[#000000] font-medium leading-snug">
-                      Instant Lead Capture (&lt;120ms)
+                      Instant Inbound Dispatch (&lt;500ms)
                     </h3>
                     <p className="text-xs text-[#3F3D56] font-mono mt-0.5">
-                      Captures high-intent buyers before drop-off
+                      Decoupled HTTP POST webhook routing
                     </p>
                   </div>
 
@@ -806,7 +812,7 @@ export const HomePage: React.FC = () => {
                     {pipelineMode === 'deterministic' ? (
                       <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#6366F1]/10 text-[#6366F1] border border-[#6366F1]/30 text-xs font-mono font-semibold">
                         <span className="h-1.5 w-1.5 rounded-full bg-[#6366F1]" />
-                        0.2s Ingested
+                        &lt;500ms Dispatched
                       </div>
                     ) : (
                       <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-300 text-xs font-mono font-semibold">
@@ -820,11 +826,11 @@ export const HomePage: React.FC = () => {
                   <div className="pt-2 border-t border-[#E6DFD5] space-y-1.5 text-[11px] font-mono text-[#3F3D56]">
                     <div className="flex items-start gap-1.5">
                       <span className="text-[#6366F1] font-bold">&rsaquo;</span>
-                      <span>Zero-loss event stream: captures intent instantly</span>
+                      <span>HTTP POST webhooks decoupled from CRM polling</span>
                     </div>
                     <div className="flex items-start gap-1.5">
                       <span className="text-[#6366F1] font-bold">&rsaquo;</span>
-                      <span>Instant IP firmographics &amp; company reveal</span>
+                      <span>Stateless round-robin + Google/Outlook Free-Busy APIs</span>
                     </div>
                     <div className="flex items-start gap-1.5">
                       <span className="text-[#6366F1] font-bold">&rsaquo;</span>
@@ -862,10 +868,10 @@ export const HomePage: React.FC = () => {
 
                   <div>
                     <h3 className="text-base font-serif text-[#000000] font-medium leading-snug">
-                      Multi-Vendor Auto-Enrichment
+                      Automated Buyer Intelligence Engine
                     </h3>
                     <p className="text-xs text-[#3F3D56] font-mono mt-0.5">
-                      Sequential verification: Apollo &bull; Prospeo &bull; Datagma
+                      Cost-first waterfall: Apollo &bull; Prospeo &bull; Clearbit
                     </p>
                   </div>
 
@@ -888,21 +894,21 @@ export const HomePage: React.FC = () => {
                   <div className="pt-2 border-t border-[#E6DFD5] space-y-1.5 text-[11px] font-mono text-[#3F3D56]">
                     <div className="flex items-start gap-1.5">
                       <span className="text-[#6366F1] font-bold">1.</span>
-                      <span>Verified executive work email &amp; title lookup</span>
+                      <span>Pre-CRM root-domain deduplication gate</span>
                     </div>
                     <div className="flex items-start gap-1.5">
                       <span className="text-[#6366F1] font-bold">2.</span>
-                      <span>98.4% deliverability SMTP validation gate</span>
+                      <span>98.4% deliverability SMTP validation check</span>
                     </div>
                     <div className="flex items-start gap-1.5">
                       <span className="text-[#6366F1] font-bold">3.</span>
-                      <span>Direct mobile dials &amp; verified ARR tiering</span>
+                      <span>Cost-first optimization (~55% credit savings)</span>
                     </div>
                   </div>
                 </div>
 
                 <div className="mt-4 pt-2.5 border-t border-[#E6DFD5] flex items-center justify-between text-[10px] font-mono text-[#3F3D56]/60">
-                  <span>CASCADE: 3-TIER</span>
+                  <span>COST-FIRST WATERFALL</span>
                   <span className="text-[#6366F1] font-semibold">MATCH: 95%+</span>
                 </div>
               </div>
@@ -928,10 +934,10 @@ export const HomePage: React.FC = () => {
 
                   <div>
                     <h3 className="text-base font-serif text-[#000000] font-medium leading-snug">
-                      Clean CRM Governance (HubSpot &amp; Salesforce)
+                      Deterministic Schema &amp; Data Governance
                     </h3>
                     <p className="text-xs text-[#3F3D56] font-mono mt-0.5">
-                      Zero duplicate records, locked picklists &amp; routing
+                      HubSpot &amp; Salesforce write locks &amp; audit logs
                     </p>
                   </div>
 
@@ -954,15 +960,15 @@ export const HomePage: React.FC = () => {
                   <div className="pt-2 border-t border-[#E6DFD5] space-y-1.5 text-[11px] font-mono text-[#3F3D56]">
                     <div className="flex items-start gap-1.5">
                       <span className="text-[#6366F1] font-bold">&rsaquo;</span>
-                      <span>Domain-level deduplication: stops duplicate leads</span>
+                      <span>System-only write locks &amp; monotonic lifecycle states</span>
                     </div>
                     <div className="flex items-start gap-1.5">
                       <span className="text-[#6366F1] font-bold">&rsaquo;</span>
-                      <span>Governed picklists eliminate messy text fields</span>
+                      <span>Strict ISO picklists eliminate messy text fields</span>
                     </div>
                     <div className="flex items-start gap-1.5">
                       <span className="text-[#6366F1] font-bold">&rsaquo;</span>
-                      <span>Deterministic round-robin rep ownership assignment</span>
+                      <span>Immutable audit logs on schema updates</span>
                     </div>
                   </div>
                 </div>
@@ -994,10 +1000,10 @@ export const HomePage: React.FC = () => {
 
                   <div>
                     <h4 className="font-serif text-lg text-[#000000] font-normal">
-                      Instant Deal Desk Dispatch (Slack / AE Calendar)
+                      Interactive 1-Click Rep Alerting
                     </h4>
                     <p className="text-xs text-[#3F3D56] font-sans mt-0.5">
-                      Actionable buyer dossier pushed to reps while intent is peaking
+                      Slack Block Kit deal dossiers + 5-min dead-letter escalation
                     </p>
                   </div>
 
@@ -1017,10 +1023,10 @@ export const HomePage: React.FC = () => {
                           <span>Just now</span>
                         </div>
                         <div className="font-bold text-[#000000] mt-1 text-xs">
-                          🔥 Tier 1 Demo Request ($35k ACV)
+                          🔥 High-Intent Demo Request ($35k ACV)
                         </div>
                         <div className="text-[10px] text-neutral-400 font-sans">
-                          FinTech Corp ($45M ARR &bull; 185 emp)
+                          Apex Global Systems ($20M ARR &bull; 120 emp)
                         </div>
 
                         {/* 1-Click Interactive Claim Lead Button */}
@@ -1062,7 +1068,7 @@ export const HomePage: React.FC = () => {
                 <div className="mt-4 pt-2.5 border-t border-[#E6DFD5] flex items-center justify-between text-[10px] font-mono text-[#3F3D56]/60">
                   <span>HANDOFF: SLACK API</span>
                   <span className={pipelineMode === 'deterministic' ? 'text-[#047857] font-semibold px-2 py-0.5 rounded bg-[#047857]/[0.08] border border-[#047857]/25' : 'text-rose-700 font-semibold'}>
-                    {pipelineMode === 'deterministic' ? 'DELIVERED <60s' : 'SLA BREACH'}
+                    {pipelineMode === 'deterministic' ? 'TARGET <60s' : 'SLA BREACH'}
                   </span>
                 </div>
               </div>
@@ -1154,7 +1160,7 @@ export const HomePage: React.FC = () => {
             </div>
 
             <div className="p-4 rounded-xl bg-rose-50 border border-rose-200 text-xs text-rose-900 font-mono">
-              <strong>OPERATIONAL OUTCOME:</strong> 391% decrease in qualification probability &bull; 15–20 rep hours/week wasted.
+              <strong>OPERATIONAL OUTCOME:</strong> 4x (75%) drop past 10m &bull; 21x less likely to qualify at 30m &bull; 1.5 FTE SDR research drag.
             </div>
           </TiltCard>
 
@@ -1167,7 +1173,7 @@ export const HomePage: React.FC = () => {
                 </div>
                 <div>
                   <h3 className="font-serif text-xl text-[#000000] font-normal">Deterministic Webhook Pipeline</h3>
-                  <div className="text-xs text-[#6366F1] font-mono mt-0.5">SLA: &lt; 60 SECONDS END-TO-END</div>
+                  <div className="text-xs text-[#6366F1] font-mono mt-0.5">TARGET SLA: &lt; 60 SECONDS END-TO-END</div>
                 </div>
               </div>
               <span className="px-2.5 py-1 rounded text-xs font-mono font-semibold bg-[#047857]/[0.08] text-[#047857] border border-[#047857]/25">
@@ -1179,8 +1185,8 @@ export const HomePage: React.FC = () => {
               <div className="flex items-start space-x-3">
                 <span className="h-5 w-5 rounded-full bg-[#6366F1]/10 text-[#6366F1] flex items-center justify-center text-[10px] font-mono shrink-0 font-bold">1</span>
                 <div>
-                  <strong className="text-[#000000] font-semibold block">Sub-120ms Ingestion &bull; Zero Inbound Lead Decay:</strong>
-                  Web forms emit immediate HTTP POST webhooks into serverless routers with zero polling delay, eliminating the 391% qualification drop-off.
+                  <strong className="text-[#000000] font-semibold block">Instant Inbound Dispatch &bull; &lt;500ms HTTP POST Webhooks:</strong>
+                  Web forms emit decoupled HTTP POST webhooks (&lt;500ms) with stateless round-robin and Google/Outlook Free-Busy APIs, eliminating polling delay.
                 </div>
               </div>
 
@@ -1188,29 +1194,29 @@ export const HomePage: React.FC = () => {
                 <span className="h-5 w-5 rounded-full bg-[#6366F1]/10 text-[#6366F1] flex items-center justify-center text-[10px] font-mono shrink-0 font-bold">2</span>
                 <div>
                   <strong className="text-[#000000] font-semibold block">Cascade Enrichment Waterfall &bull; 95%+ Direct Contact Match:</strong>
-                  Multi-vendor cascade (Apollo &rarr; Prospeo &rarr; Datagma) enriches mobile numbers and executive work emails automatically.
+                  Pre-CRM root-domain deduplication plus cost-first waterfall (Apollo &rarr; Prospeo &rarr; Clearbit) cuts enrichment burn ~55%.
                 </div>
               </div>
 
               <div className="flex items-start space-x-3">
                 <span className="h-5 w-5 rounded-full bg-[#6366F1]/10 text-[#6366F1] flex items-center justify-center text-[10px] font-mono shrink-0 font-bold">3</span>
                 <div>
-                  <strong className="text-[#000000] font-semibold block">CRM Governance Engine &bull; Zero Duplicate Schema Drift:</strong>
-                  Root-domain deduplication, automated territory round-robin, and strict picklist enforcement keep HubSpot and Salesforce pristine.
+                  <strong className="text-[#000000] font-semibold block">Deterministic Schema &amp; Data Governance &bull; Zero Drift:</strong>
+                  System-only write locks, strict ISO picklists, monotonic lifecycle states, and audit logs keep HubSpot and Salesforce pristine.
                 </div>
               </div>
 
               <div className="flex items-start space-x-3">
                 <span className="h-5 w-5 rounded-full bg-[#6366F1]/10 text-[#6366F1] flex items-center justify-center text-[10px] font-mono shrink-0 font-bold">4</span>
                 <div>
-                  <strong className="text-[#000000] font-semibold block">Real-time Slack Deal Desk Dispatch &bull; Sub-60s Meeting Booking:</strong>
-                  Reps receive an actionable Slack alert card with an enriched dossier and 1-click meeting calendar claim while buyer intent is peaking.
+                  <strong className="text-[#000000] font-semibold block">Interactive 1-Click Rep Alerting &bull; &lt;60s Target SLA:</strong>
+                  Slack Block Kit deal dossiers with 1-click claim and 5-min dead-letter escalation while buyer intent is peaking.
                 </div>
               </div>
             </div>
 
             <div className="p-4 rounded-xl bg-[#047857]/[0.08] border border-[#047857]/25 text-xs text-[#065F46] font-mono">
-              <strong>OPERATIONAL OUTCOME:</strong> Zero manual research hours &bull; 6x increase in fast-responder conversion win rate &bull; ~$420k/yr pipeline protected.
+              <strong>STANDARD ENTERPRISE BASELINE:</strong> $94,800/yr operational savings (+$13,800 net vs. $81k Yr-1) &bull; nearly 5x conversion advantage (Velocify) &bull; +$360,000/yr ARR recovery.
             </div>
           </TiltCard>
 
@@ -1223,7 +1229,7 @@ export const HomePage: React.FC = () => {
       <section className="max-w-5xl mx-auto px-4 sm:px-6">
         <TiltCard maxTiltDeg={1.5} hoverEffect={true} className="rounded-2xl border border-[#E6DFD5] bg-[#FAF8F5] p-8 sm:p-12 text-center space-y-6 shadow-subtle relative overflow-hidden">
           <div className="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-[#E6DFD5]/40 border border-[#E6DFD5] text-xs font-mono text-[#3F3D56]">
-            <span>SYSTEMS_AUDIT_PROGRAM // 7-DAY DELIVERY</span>
+            <span>STAGE_1_AUDIT // 7-DAY DELIVERY &bull; 20-MIN DISCOVERY</span>
           </div>
 
           <h2 className="text-3xl sm:text-5xl font-serif text-[#000000] tracking-tight font-normal max-w-2xl mx-auto">
@@ -1231,7 +1237,7 @@ export const HomePage: React.FC = () => {
           </h2>
 
           <p className="text-base text-[#3F3D56] max-w-xl mx-auto font-sans leading-relaxed">
-            Eliminate pipeline leakage with our 7-day forensic audit. Fixed fee ($3,500), senior architects only, zero billable hour traps.
+            Eliminate pipeline leakage with our 7-day Stage 1 forensic audit. Fixed fee ($3,500), senior architects only, zero billable hour traps.
           </p>
 
           <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
@@ -1239,7 +1245,7 @@ export const HomePage: React.FC = () => {
               to="/intake"
               className="inline-flex items-center justify-center px-6 py-3 rounded-lg text-sm font-medium text-white bg-[#6366F1] hover:bg-[#4F46E5] shadow-xs transition-colors"
             >
-              <span>Book GTM Architecture Diagnostic ($3,500)</span>
+              <span>Book Stage 1 Audit ($3,500)</span>
               <ArrowRight className="ml-2 h-4 w-4" />
             </Link>
 
@@ -1247,7 +1253,7 @@ export const HomePage: React.FC = () => {
               to="/services"
               className="inline-flex items-center justify-center px-6 py-3 rounded-lg text-sm font-medium text-[#000000] bg-white hover:bg-[#FAF8F5] border border-[#E6DFD5] shadow-xs transition-colors"
             >
-              <span>View Productized Sprints &amp; Pricing</span>
+              <span>View Three-Stage Engineering Roadmap</span>
             </Link>
           </div>
         </TiltCard>

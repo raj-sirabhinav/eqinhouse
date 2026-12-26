@@ -1,8 +1,11 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Shield, CheckCircle, ExternalLink } from 'lucide-react';
+import { LegalModal, type LegalDocType } from './LegalModal';
 
 export const Footer: React.FC = () => {
+  const [activeLegalDoc, setActiveLegalDoc] = useState<LegalDocType>(null);
+
   return (
     <footer className="relative z-10 mt-28 border-t border-[var(--border-subtle)] bg-[#f4efe8]/70 pt-16 pb-12">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -18,7 +21,7 @@ export const Footer: React.FC = () => {
           <div className="flex items-center space-x-6 text-[var(--text-secondary)] text-xs">
             <span className="flex items-center space-x-1.5">
               <CheckCircle className="h-3.5 w-3.5 text-emerald-700" />
-              <span>Inbound SLA: &lt;60s</span>
+              <span>Target SLA: &lt;60s</span>
             </span>
             <span className="hidden sm:inline-block text-[#d6cbbf]">|</span>
             <span className="flex items-center space-x-1.5">
@@ -44,11 +47,11 @@ export const Footer: React.FC = () => {
               </span>
             </div>
             <p className="text-sm text-[var(--text-secondary)] leading-relaxed max-w-sm">
-              Equilibrium Inhouse engineers deterministic revenue infrastructure for venture-backed B2B SaaS scaleups ($3M–$30M ARR). We eliminate speed-to-lead latency, manual SDR research loops, and CRM data corruption by deploying locked production pipelines. From sub-60s webhook dispatch and multi-vendor waterfall enrichment to strict schema governance and interactive 1-click rep alerting, our systems eliminate dropped packet decay and deliver verified operational cash savings.
+              Equilibrium Inhouse engineers deterministic revenue infrastructure for venture-backed B2B SaaS scaleups ($3M–$30M ARR). We eliminate speed-to-lead latency, manual SDR research loops, and CRM data corruption by deploying locked production pipelines. From &lt;500ms HTTP POST webhook dispatch and cost-first waterfall enrichment to strict schema governance and interactive 1-click rep alerting, our systems eliminate dropped packet decay and target $94,800/yr in Standard Enterprise Baseline operational savings, calibrated to live telemetry during Stage 1.
             </p>
             <div className="pt-1 flex items-center space-x-2 text-xs text-[var(--text-secondary)]">
               <span className="px-2.5 py-1 rounded-md bg-white border border-[var(--border-subtle)] font-medium text-[var(--text-primary)]">
-                San Francisco &bull; Bangalore &bull; Remote
+                Patna, IN &bull; Remote &bull; Serving US, CA, UK, EU &amp; AU
               </span>
             </div>
           </div>
@@ -66,17 +69,17 @@ export const Footer: React.FC = () => {
               </li>
               <li>
                 <Link to="/services" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
-                  Productized Sprints
+                  Engineering Roadmap
                 </Link>
               </li>
               <li>
                 <Link to="/stack" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
-                  Our Tool Belt
+                  Architecture Stack
                 </Link>
               </li>
               <li>
                 <Link to="/intake" className="text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
-                  Book Diagnostic
+                  Stage 1 Audit
                 </Link>
               </li>
             </ul>
@@ -131,16 +134,36 @@ export const Footer: React.FC = () => {
         {/* Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--text-secondary)]">
           <div>
-            &copy; {new Date().getFullYear()} eqinhouse.com. All rights reserved. Enterprise GTM Systems Architecture.
+            &copy; {new Date().getFullYear()} eqinhouse.com. All rights reserved. Deterministic Revenue Infrastructure.
           </div>
-          <div className="flex items-center space-x-6">
-            <span className="hover:text-[var(--text-primary)] cursor-pointer">Confidentiality Agreement</span>
-            <span className="hover:text-[var(--text-primary)] cursor-pointer">Security &amp; SOC-2 Posture</span>
-            <span className="hover:text-[var(--text-primary)] cursor-pointer">Privacy Policy</span>
+          <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+            <button
+              type="button"
+              onClick={() => setActiveLegalDoc('confidentiality')}
+              className="hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              Confidentiality Agreement
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveLegalDoc('security')}
+              className="hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              Security &amp; SOC-2 Posture
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveLegalDoc('privacy')}
+              className="hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+            >
+              Privacy Policy
+            </button>
           </div>
         </div>
 
       </div>
+
+      <LegalModal activeDoc={activeLegalDoc} onClose={() => setActiveLegalDoc(null)} />
     </footer>
   );
 };
